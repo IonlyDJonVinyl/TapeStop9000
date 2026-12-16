@@ -1,0 +1,36 @@
+# CMake and build artefacts
+/build*/
+/out/
+/cmake-build-*/
+/CMakeFiles/
+/CMakeCache.txt
+/cmake_install.cmake
+/compile_commands.json
+
+# Generated plugin/application artefacts
+/*.vst3/
+/*.exe
+/*.pdb
+/*.ilk
+/*.lib
+/*.exp
+/*.dll
+
+# IDE and local machine state
+/.vs/
+/.idea/
+/.vscode/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Diagnostics and captures
+/artifacts/
+/screenshots/
+/logs/
+*.log
+*.dmp
+
+# Generated analysis state
+/graphify-out/

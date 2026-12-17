@@ -8,7 +8,7 @@ The macOS builds are ad-hoc signed, not notarized. On first launch,
 right-click the app and choose Open, or clear the quarantine flag:
 `xattr -dr com.apple.quarantine "TapeStop 9000.vst3"`.
 
-![TapeStop 9000 running a reversed quarter-note loop](docs/editor.png)
+![TapeStop 9000 editor](docs/editor.png)
 
 ## Features
 

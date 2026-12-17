@@ -62,7 +62,7 @@ jobs:
 
       - name: Package
         run: |
-          version=$(sed -n 's/^project(TapeStop9000 VERSION \([0-9.]*\)).*/\1/p' CMakeLists.txt)
+          version=$(awk '/^project\(TapeStop9000 VERSION / {print $3; exit}' CMakeLists.txt)
           mkdir -p package/docs
           cp -R "build/TapeStop9000_artefacts/Release/VST3/TapeStop 9000.vst3" "package/TapeStop 9000.vst3"
           cp -R "build/TapeStop9000_artefacts/Release/Standalone/TapeStop 9000.app" "package/TapeStop 9000.app"

@@ -1,8 +1,12 @@
 # BEST F\*CKING TAPESTOP EVER 9000
 
-A Windows VST3 and standalone tape effect by [IonlyDJonVinyl](https://github.com/IonlyDJonVinyl).
+A VST3 and standalone tape effect for Windows and macOS by [IonlyDJonVinyl](https://github.com/IonlyDJonVinyl).
 Download the [latest release](https://github.com/IonlyDJonVinyl/TapeStop9000/releases/latest) and extract the ZIP.
-The VST3 bundle and standalone application are both included.
+Windows x64 and universal macOS (Apple Silicon + Intel) builds are included;
+the VST3 bundle and standalone application are both in the package.
+The macOS builds are ad-hoc signed, not notarized. On first launch,
+right-click the app and choose Open, or clear the quarantine flag:
+`xattr -dr com.apple.quarantine "TapeStop 9000.vst3"`.
 
 ![TapeStop 9000 running a reversed quarter-note loop](docs/editor.png)
 
@@ -51,10 +55,10 @@ is optional. The plugin never downloads or installs a replacement binary.
 Open instances share a check. A successful check has a 24-hour cooldown in
 the current host process. Failed checks are silent and retry after an hour.
 
-The default build reads public releases over HTTPS. The private Windows build
-uses `-DTAPESTOP9000_PRIVATE_RELEASES=ON` and the signed-in GitHub CLI in
-Program Files. Access to this repository is required to see private updates.
-No access token is bundled. With no CLI the checker can only see public releases.
+The default build reads public releases over HTTPS on Windows and macOS.
+No account or token is needed. An optional private Windows build can use
+`-DTAPESTOP9000_PRIVATE_RELEASES=ON` and the signed-in GitHub CLI in Program
+Files instead. No access token is bundled.
 
 ## Build (Windows)
 
@@ -86,6 +90,26 @@ blocks 1, 64, and 2048. An untouched plug-in is therefore safe as a 100% transpa
 mixer FX-bus insert.
 
 Copy the `.vst3` folder to `C:\Program Files\Common Files\VST3\` for your DAW to find it (or set your DAW's user VST3 folder).
+
+## Build (macOS)
+
+Prereqs: Xcode Command Line Tools, CMake 3.22+, Ninja and Git (CMake fetches
+JUCE via FetchContent). From the repository root:
+
+```sh
+cmake -B build-macos -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
+cmake --build build-macos --parallel
+ctest --test-dir build-macos --output-on-failure
+```
+
+Outputs land under `build-macos/TapeStop9000_artefacts/Release/`:
+
+- `Standalone/TapeStop 9000.app`
+- `VST3/TapeStop 9000.vst3`
+
+The result is a universal binary for Apple Silicon and Intel. Copy the `.vst3`
+folder to `~/Library/Audio/Plug-Ins/VST3/`. The CI macOS build is ad-hoc signed
+and not notarized.
 
 ## Project layout
 

@@ -11,6 +11,7 @@
 #include "UI/LiveScope.h"
 #include "UI/ListSelector.h"
 #include "UI/KnobBlock.h"
+#include "UI/UpdatePrompt.h"
 
 class TapeStop9000Editor : public juce::AudioProcessorEditor,
                            private juce::Timer
@@ -33,7 +34,7 @@ private:
     juce::TooltipWindow    tooltipWindow_ { this, 700 };
 
     juce::SharedResourcePointer<ReleaseCheck> releases_;
-    juce::ScopedMessageBox updatePrompt_;
+    UpdatePrompt updatePrompt_;
     int updateTicks_ = 0;
 
     HeaderBanner   banner_;

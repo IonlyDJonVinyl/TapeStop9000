@@ -1,0 +1,77 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -B build -A x64 -DTAPESTOP9000_BUILD_TESTS=ON
+
+      - name: Build tests + VST3 + Standalone
+        run: cmake --build build --config Release --target TapeStop9000Tests TapeStop9000_VST3 TapeStop9000_Standalone --parallel
+
+      - name: Offline tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $version = ([regex]::Match((Get-Content CMakeLists.txt -Raw), 'project\(TapeStop9000 VERSION ([0-9.]+)')).Groups[1].Value
+          New-Item -ItemType Directory -Force -Path package/docs | Out-Null
+          Copy-Item -Recurse "build/TapeStop9000_artefacts/Release/VST3/TapeStop 9000.vst3" "package/TapeStop 9000.vst3"
+          Copy-Item "build/TapeStop9000_artefacts/Release/Standalone/TapeStop 9000.exe" "package/TapeStop 9000.exe"
+          Copy-Item README.md package/README.md
+          Copy-Item docs/editor.png package/docs/editor.png
+          Compress-Archive -Path "package/*" -DestinationPath "TapeStop9000-v$version-Windows-x64.zip"
+          Get-FileHash "TapeStop9000-v$version-Windows-x64.zip" -Algorithm SHA256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TapeStop9000-Windows-x64
+          path: TapeStop9000-v*-Windows-x64.zip
+
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DTAPESTOP9000_BUILD_TESTS=ON
+
+      - name: Build tests + VST3 + Standalone
+        run: cmake --build build --target TapeStop9000Tests TapeStop9000_VST3 TapeStop9000_Standalone --parallel 3
+
+      - name: Offline tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Ad-hoc sign
+        run: |
+          lipo -info "build/TapeStop9000_artefacts/Release/VST3/TapeStop 9000.vst3/Contents/MacOS/TapeStop 9000"
+          lipo -info "build/TapeStop9000_artefacts/Release/Standalone/TapeStop 9000.app/Contents/MacOS/TapeStop 9000"
+          codesign --force --deep --sign - "build/TapeStop9000_artefacts/Release/VST3/TapeStop 9000.vst3"
+          codesign --force --deep --sign - "build/TapeStop9000_artefacts/Release/Standalone/TapeStop 9000.app"
+          codesign --verify --deep --strict "build/TapeStop9000_artefacts/Release/VST3/TapeStop 9000.vst3"
+          codesign --verify --deep --strict "build/TapeStop9000_artefacts/Release/Standalone/TapeStop 9000.app"
+
+      - name: Package
+        run: |
+          version=$(sed -n 's/^project(TapeStop9000 VERSION \([0-9.]*\)).*/\1/p' CMakeLists.txt)
+          mkdir -p package/docs
+          cp -R "build/TapeStop9000_artefacts/Release/VST3/TapeStop 9000.vst3" "package/TapeStop 9000.vst3"
+          cp -R "build/TapeStop9000_artefacts/Release/Standalone/TapeStop 9000.app" "package/TapeStop 9000.app"
+          cp README.md package/README.md
+          cp docs/editor.png package/docs/editor.png
+          ditto -c -k --sequesterRsrc package "TapeStop9000-v$version-macOS-Universal.zip"
+          shasum -a 256 "TapeStop9000-v$version-macOS-Universal.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TapeStop9000-macOS-Universal
+          path: TapeStop9000-v*-macOS-Universal.zip

@@ -99,6 +99,11 @@ TapeStop9000Editor::TapeStop9000Editor (TapeStop9000Processor& p)
     addAndMakeVisible (saveBtn_);
     addAndMakeVisible (saveAsBtn_);
     addAndMakeVisible (deleteBtn_);
+    addChildComponent (updatePrompt_);
+    updatePrompt_.onViewRelease = []
+    {
+        juce::URL (ReleaseCheck::releasesPage()).launchInDefaultBrowser();
+    };
 
     // ---- ComboBoxes ----
     {
@@ -292,23 +297,11 @@ void TapeStop9000Editor::timerCallback()
     if (++updateTicks_ >= 60)
     {
         updateTicks_ = 0;
-        if (isShowing() && ! juce::Component::isMouseButtonDownAnywhere())
+        if (isShowing() && ! juce::Component::isMouseButtonDownAnywhere() && getCurrentlyModalComponent() == nullptr)
         {
             const auto tag = releases_->poll (JucePlugin_VersionString);
             if (tag.isNotEmpty())
-            {
-                const auto options = juce::MessageBoxOptions()
-                    .withTitle ("TapeStop 9000")
-                    .withMessage ("TapeStop 9000 " + tag + " is available on GitHub.")
-                    .withAssociatedComponent (this)
-                    .withButton ("View release")
-                    .withButton ("Later");
-                updatePrompt_ = juce::AlertWindow::showScopedAsync (options, [] (int choice)
-                {
-                    if (choice == 1)
-                        juce::URL (ReleaseCheck::releasesPage()).launchInDefaultBrowser();
-                });
-            }
+                updatePrompt_.show (JucePlugin_VersionString, tag);
         }
     }
 
@@ -704,13 +697,13 @@ void TapeStop9000Editor::paint (juce::Graphics& g)
     }
     bay (qualityBay, "ENGINE QUALITY", Theme::lime, true);
     bay (brake, "STOP", Theme::pink);
-    for (const float x : { brake.getX() + 9, brake.getRight() - 41 })
-        for (int i = 0; i < 4; ++i)
-        {
-            const float dx = x + 6.f * i;
-            g.setColour (Theme::pink.withAlpha (i % 2 == 0 ? .8f : .42f));
-            g.drawLine (dx, brake.getY() + 19, dx + 5.f, brake.getY() + 9, 3.3f);
-        }
+    for (int i = 0; i < 4; ++i)
+    {
+        const float inset = 11.5f + 6.f * i;
+        g.setColour (Theme::pink.withAlpha (i % 2 == 0 ? .8f : .42f));
+        for (const float x : { brake.getX() + inset, brake.getRight() - inset })
+            g.drawLine (x - 2.5f, brake.getY() + 19, x + 2.5f, brake.getY() + 9, 3.3f);
+    }
     bay (startBay, "START", Theme::cyan, true);
     bay (stopBay, "STOP", Theme::pink, true);
     bay (monitor, {}, Theme::cyan, true);
@@ -785,4 +778,5 @@ void TapeStop9000Editor::resized()
     place (saveAsBtn_, presets.removeFromLeft (114.f));
     presets.removeFromLeft (6.f);
     place (deleteBtn_, presets);
+    updatePrompt_.setBounds (getLocalBounds());
 }

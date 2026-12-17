@@ -255,10 +255,10 @@
 <rect x="256" y="275" width="32" height="28" rx="2" fill="url(#hub)" stroke="#08010b" stroke-width="2" stroke-linejoin="round"/>
 <rect x="291" y="275" width="32" height="28" rx="2" fill="url(#hub)" stroke="#08010b" stroke-width="2" stroke-linejoin="round"/>
 <rect x="326" y="275" width="32" height="28" rx="2" fill="url(#hub)" stroke="#08010b" stroke-width="2" stroke-linejoin="round"/>
-<g transform="translate(128 104)" id="supply">
-<path d="M-110 0v24a110 110 0 0 0 220 0V0Z" fill="#050006" />
-<path d="M-110 0v19a110 110 0 0 0 220 0V0Z" fill="url(#edge)" />
-<path d="M-110 0v16a110 110 0 0 0 220 0V0Z" fill="#08000b" />
+<g transform="translate(129.5 105.5)" id="supply">
+<path d="M-110 0l-1.5 22.5a110 110 0 0 0 220 0L110 0Z" fill="#050006" />
+<path d="M-110 0l-1.5 17.5a110 110 0 0 0 220 0L110 0Z" fill="url(#edge)" />
+<path d="M-110 0l-1.5 14.5a110 110 0 0 0 220 0L110 0Z" fill="#08000b" />
 <path d="M-110 0v7a110 110 0 0 0 220 0V0Z" fill="url(#edge)" />
 <path d="M-110 0v4a110 110 0 0 0 220 0V0Z" fill="#220015" />
 <circle cx="0" cy="0" r="110" fill="#09000d"/>
@@ -320,10 +320,10 @@
 <circle cx="0" cy="0" r="12" fill="url(#alloy)" stroke="#0a0010" stroke-width="2"/>
 <circle cx="0" cy="0" r="5" fill="#080005" stroke="#ffd8bd" stroke-width="0.85"/>
 </g>
-<g transform="translate(359 104)" id="take-up">
-<path d="M-110 0v24a110 110 0 0 0 220 0V0Z" fill="#050006" />
-<path d="M-110 0v19a110 110 0 0 0 220 0V0Z" fill="url(#edge)" />
-<path d="M-110 0v16a110 110 0 0 0 220 0V0Z" fill="#08000b" />
+<g transform="translate(360.5 105.5)" id="take-up">
+<path d="M-110 0l-1.5 22.5a110 110 0 0 0 220 0L110 0Z" fill="#050006" />
+<path d="M-110 0l-1.5 17.5a110 110 0 0 0 220 0L110 0Z" fill="url(#edge)" />
+<path d="M-110 0l-1.5 14.5a110 110 0 0 0 220 0L110 0Z" fill="#08000b" />
 <path d="M-110 0v7a110 110 0 0 0 220 0V0Z" fill="url(#edge)" />
 <path d="M-110 0v4a110 110 0 0 0 220 0V0Z" fill="#220015" />
 <circle cx="0" cy="0" r="110" fill="#09000d"/>

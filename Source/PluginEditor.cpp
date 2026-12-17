@@ -338,11 +338,14 @@ void TapeStop9000Editor::timerCallback()
 
 juce::File TapeStop9000Editor::getPresetDir() const
 {
-    auto dir = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
-                   .getChildFile ("BadAssAudio")
-                   .getChildFile ("TapeStop9000")
-                   .getChildFile ("Presets");
-    if (! dir.exists()) dir.createDirectory();
+    const auto appData = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory);
+    const auto legacy = appData.getChildFile ("BadAssAudio").getChildFile ("TapeStop9000").getChildFile ("Presets");
+    auto dir = appData.getChildFile ("PEPPY").getChildFile ("TapeStop9000").getChildFile ("Presets");
+    if (! dir.exists())
+    {
+        if (legacy.isDirectory()) legacy.copyDirectoryTo (dir);
+        if (! dir.exists()) dir.createDirectory();
+    }
     return dir;
 }
 

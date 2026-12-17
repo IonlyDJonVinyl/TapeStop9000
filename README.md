@@ -152,7 +152,8 @@ legends and controls at the editor size.
 ## Presets and automation
 
 Save, Save As and Delete manage user presets under
-`%APPDATA%/BadAssAudio/TapeStop9000/Presets/`. Factory names are reserved.
+`%APPDATA%/PEPPY/TapeStop9000/Presets/`. Presets saved by earlier versions under
+`%APPDATA%/BadAssAudio/` are copied over automatically on first launch. Factory names are reserved.
 Input gain, Output gain, Random, Rebound and the START trigger are available
 to the host. Direction replaces the old Reverse switch for automation.
 

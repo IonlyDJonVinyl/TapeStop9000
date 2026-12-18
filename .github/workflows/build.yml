@@ -1,4 +1,4 @@
-name: Build
+﻿name: Build
 
 on:
   push:
@@ -25,8 +25,8 @@ jobs:
         run: |
           $version = ([regex]::Match((Get-Content CMakeLists.txt -Raw), 'project\(TapeStop9000 VERSION ([0-9.]+)')).Groups[1].Value
           New-Item -ItemType Directory -Force -Path package/docs | Out-Null
-          Copy-Item -Recurse "build/TapeStop9000_artefacts/Release/VST3/TapeStop 9000.vst3" "package/TapeStop 9000.vst3"
-          Copy-Item "build/TapeStop9000_artefacts/Release/Standalone/TapeStop 9000.exe" "package/TapeStop 9000.exe"
+          Copy-Item -Recurse "build/TapeStop9000_artefacts/Release/VST3/PEPPY TapeStop 9000.vst3" "package/PEPPY TapeStop 9000.vst3"
+          Copy-Item "build/TapeStop9000_artefacts/Release/Standalone/PEPPY TapeStop 9000.exe" "package/PEPPY TapeStop 9000.exe"
           Copy-Item README.md package/README.md
           Copy-Item docs/editor.png package/docs/editor.png
           Compress-Archive -Path "package/*" -DestinationPath "TapeStop9000-v$version-Windows-x64.zip"
@@ -53,19 +53,19 @@ jobs:
 
       - name: Ad-hoc sign
         run: |
-          lipo -info "build/TapeStop9000_artefacts/Release/VST3/TapeStop 9000.vst3/Contents/MacOS/TapeStop 9000"
-          lipo -info "build/TapeStop9000_artefacts/Release/Standalone/TapeStop 9000.app/Contents/MacOS/TapeStop 9000"
-          codesign --force --deep --sign - "build/TapeStop9000_artefacts/Release/VST3/TapeStop 9000.vst3"
-          codesign --force --deep --sign - "build/TapeStop9000_artefacts/Release/Standalone/TapeStop 9000.app"
-          codesign --verify --deep --strict "build/TapeStop9000_artefacts/Release/VST3/TapeStop 9000.vst3"
-          codesign --verify --deep --strict "build/TapeStop9000_artefacts/Release/Standalone/TapeStop 9000.app"
+          lipo -info "build/TapeStop9000_artefacts/Release/VST3/PEPPY TapeStop 9000.vst3/Contents/MacOS/PEPPY TapeStop 9000"
+          lipo -info "build/TapeStop9000_artefacts/Release/Standalone/PEPPY TapeStop 9000.app/Contents/MacOS/PEPPY TapeStop 9000"
+          codesign --force --deep --sign - "build/TapeStop9000_artefacts/Release/VST3/PEPPY TapeStop 9000.vst3"
+          codesign --force --deep --sign - "build/TapeStop9000_artefacts/Release/Standalone/PEPPY TapeStop 9000.app"
+          codesign --verify --deep --strict "build/TapeStop9000_artefacts/Release/VST3/PEPPY TapeStop 9000.vst3"
+          codesign --verify --deep --strict "build/TapeStop9000_artefacts/Release/Standalone/PEPPY TapeStop 9000.app"
 
       - name: Package
         run: |
           version=$(awk '/^project\(TapeStop9000 VERSION / {print $3; exit}' CMakeLists.txt)
           mkdir -p package/docs
-          cp -R "build/TapeStop9000_artefacts/Release/VST3/TapeStop 9000.vst3" "package/TapeStop 9000.vst3"
-          cp -R "build/TapeStop9000_artefacts/Release/Standalone/TapeStop 9000.app" "package/TapeStop 9000.app"
+          cp -R "build/TapeStop9000_artefacts/Release/VST3/PEPPY TapeStop 9000.vst3" "package/PEPPY TapeStop 9000.vst3"
+          cp -R "build/TapeStop9000_artefacts/Release/Standalone/PEPPY TapeStop 9000.app" "package/PEPPY TapeStop 9000.app"
           cp README.md package/README.md
           cp docs/editor.png package/docs/editor.png
           ditto -c -k --sequesterRsrc package "TapeStop9000-v$version-macOS-Universal.zip"

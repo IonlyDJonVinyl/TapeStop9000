@@ -1,5 +1,5 @@
-cmake_minimum_required(VERSION 3.22)
-project(TapeStop9000 VERSION 1.1.2 LANGUAGES C CXX)
+﻿cmake_minimum_required(VERSION 3.22)
+project(TapeStop9000 VERSION 1.1.3 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -22,7 +22,7 @@ juce_add_plugin(TapeStop9000
     PLUGIN_MANUFACTURER_CODE Tspx
     PLUGIN_CODE              Ts90
     FORMATS                  VST3 Standalone
-    PRODUCT_NAME             "TapeStop 9000"
+    PRODUCT_NAME             "PEPPY TapeStop 9000"
     COMPANY_NAME             "PEPPY"
     BUNDLE_ID                "com.peppy.tapestop9000"
     IS_SYNTH                 FALSE

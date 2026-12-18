@@ -1,28 +1,28 @@
-# BEST F\*CKING TAPESTOP EVER 9000
+﻿# BEST F\*CKING TAPESTOP EVER 9000
 
-A VST3 and standalone tape effect for Windows and macOS by [IonlyDJonVinyl](https://github.com/IonlyDJonVinyl).
+A VST3 and standalone tape effect for Windows and macOS by [IonlyDJonVinyl](https://github.com/IonlyDJonVinyl). The plug-in is listed in DAWs as **PEPPY TapeStop 9000**.
 Download the [latest release](https://github.com/IonlyDJonVinyl/TapeStop9000/releases/latest) and extract the ZIP.
 Windows x64 and universal macOS (Apple Silicon + Intel) builds are included;
 the VST3 bundle and standalone application are both in the package.
 The macOS builds are ad-hoc signed, not notarized. On first launch,
 right-click the app and choose Open, or clear the quarantine flag:
-`xattr -dr com.apple.quarantine "TapeStop 9000.vst3"`.
+`xattr -dr com.apple.quarantine "PEPPY TapeStop 9000.vst3"`.
 
 ![TapeStop 9000 editor](docs/editor.png)
 
 ## Features
 
-- **Two editable curves** — `START` (ramp up from stopped) and `STOP` (ramp down to stopped). Drag nodes, drag tension handles to bias each segment concave/convex, right-click to add a node, double-click to delete.
-- **STOP / KILL button** — toggle latch the slowdown.
-- **DIRECTION** — hold SLIP REV for immediate reverse and release to return to live playback. REV latches and ramps the motor. FWD restores forward playback. Host automation holds its selected direction.
-- **X-PAD** — eight beat loops from a sixteenth note to four bars, BPM-synced to the host. Reverse playback wraps inside the captured loop.
-- **Tape character stack** — Wow, Flutter, Noise, Saturate.
-- **Instability stack** — Wobble, Dropouts, Pitch Drift, Random.
-- **Engine quality modes** — Ultra Clean, Vintage Sampler, Cassette, VHS, MPC 60, CDJ Brake, Corrupted (each blends bit reduction, sample-rate reduction, low-pass coloration, and noise).
-- **MODE** — Tape, Vinyl, Power Loss, Melt, Drunk Motor, Gravity, Reverse Brake. Click to change the motor only. Shift-click to load both matching curves.
-- **STOP** — click once to brake, again to restart. Inertia smooths the rate, Friction shapes synced stops and scales free timing, Torque affects the restart.
-- **IN and OUT** — independent peak meters per channel. A single centred lane appears on a mono bus.
-- **MIX** — blends the processed signal with the original input. The output trim follows the blend.
+- **Two editable curves** â€” `START` (ramp up from stopped) and `STOP` (ramp down to stopped). Drag nodes, drag tension handles to bias each segment concave/convex, right-click to add a node, double-click to delete.
+- **STOP / KILL button** â€” toggle latch the slowdown.
+- **DIRECTION** â€” hold SLIP REV for immediate reverse and release to return to live playback. REV latches and ramps the motor. FWD restores forward playback. Host automation holds its selected direction.
+- **X-PAD** â€” eight beat loops from a sixteenth note to four bars, BPM-synced to the host. Reverse playback wraps inside the captured loop.
+- **Tape character stack** â€” Wow, Flutter, Noise, Saturate.
+- **Instability stack** â€” Wobble, Dropouts, Pitch Drift, Random.
+- **Engine quality modes** â€” Ultra Clean, Vintage Sampler, Cassette, VHS, MPC 60, CDJ Brake, Corrupted (each blends bit reduction, sample-rate reduction, low-pass coloration, and noise).
+- **MODE** â€” Tape, Vinyl, Power Loss, Melt, Drunk Motor, Gravity, Reverse Brake. Click to change the motor only. Shift-click to load both matching curves.
+- **STOP** â€” click once to brake, again to restart. Inertia smooths the rate, Friction shapes synced stops and scales free timing, Torque affects the restart.
+- **IN and OUT** â€” independent peak meters per channel. A single centred lane appears on a mono bus.
+- **MIX** â€” blends the processed signal with the original input. The output trim follows the blend.
 
 ## Factory presets
 
@@ -79,8 +79,8 @@ ctest --preset windows-release
 
 Outputs land under:
 
-- `build/windows-release/TapeStop9000_artefacts/Release/Standalone/TapeStop 9000.exe`
-- `build/windows-release/TapeStop9000_artefacts/Release/VST3/TapeStop 9000.vst3`
+- `build/windows-release/TapeStop9000_artefacts/Release/Standalone/PEPPY TapeStop 9000.exe`
+- `build/windows-release/TapeStop9000_artefacts/Release/VST3/PEPPY TapeStop 9000.vst3`
 
 `windows-debug` is available for debug builds. `ctest` runs the offline DSP
 regression suite. It checks exact idle-path transparency using impulse, tonal,
@@ -104,8 +104,8 @@ ctest --test-dir build-macos --output-on-failure
 
 Outputs land under `build-macos/TapeStop9000_artefacts/Release/`:
 
-- `Standalone/TapeStop 9000.app`
-- `VST3/TapeStop 9000.vst3`
+- `Standalone/PEPPY TapeStop 9000.app`
+- `VST3/PEPPY TapeStop 9000.vst3`
 
 The result is a universal binary for Apple Silicon and Intel. Copy the `.vst3`
 folder to `~/Library/Audio/Plug-Ins/VST3/`. The CI macOS build is ad-hoc signed
@@ -115,25 +115,25 @@ and not notarized.
 
 ```
 Source/
-├── Params.h                      Parameter IDs + APVTS layout
-├── PluginProcessor.{h,cpp}       AudioProcessor + DSP graph
-├── PluginEditor.{h,cpp}          Main GUI layout
-├── DSP/
-│   ├── DualCurve.h               Two-curve data model (lock-free read)
-│   ├── TapeStopEngine.{h,cpp}    Variable-rate playback w/ reverse
-│   ├── BeatLooper.{h,cpp}        BPM-synced capture + loop
-│   └── WowFlutter.{h,cpp}        Modulation + character stack
-└── UI/
-    ├── Theme.h                   Color palette + helpers
-    ├── NeonLookAndFeel.{h,cpp}   Custom L&F for knobs/combos/buttons
-    ├── CurveEditor.{h,cpp}       Editable curve with bezier handles
-    ├── KillButton.h              Big red toggle dome
-    ├── ReverseSwitch.h           CDJ-style FWD/REV slider
-    ├── BeatLoopBar.h             Two-row dot-matrix X-PAD
-    ├── KnobBlock.h               Labeled knob + value readout
-    ├── ListSelector.h            Vertical highlighted list (MODE/QUALITY)
-    ├── LedMeter.h                Vertical LED meter
-    └── HeaderBanner.h            Title typography
+â”œâ”€â”€ Params.h                      Parameter IDs + APVTS layout
+â”œâ”€â”€ PluginProcessor.{h,cpp}       AudioProcessor + DSP graph
+â”œâ”€â”€ PluginEditor.{h,cpp}          Main GUI layout
+â”œâ”€â”€ DSP/
+â”‚   â”œâ”€â”€ DualCurve.h               Two-curve data model (lock-free read)
+â”‚   â”œâ”€â”€ TapeStopEngine.{h,cpp}    Variable-rate playback w/ reverse
+â”‚   â”œâ”€â”€ BeatLooper.{h,cpp}        BPM-synced capture + loop
+â”‚   â””â”€â”€ WowFlutter.{h,cpp}        Modulation + character stack
+â””â”€â”€ UI/
+    â”œâ”€â”€ Theme.h                   Color palette + helpers
+    â”œâ”€â”€ NeonLookAndFeel.{h,cpp}   Custom L&F for knobs/combos/buttons
+    â”œâ”€â”€ CurveEditor.{h,cpp}       Editable curve with bezier handles
+    â”œâ”€â”€ KillButton.h              Big red toggle dome
+    â”œâ”€â”€ ReverseSwitch.h           CDJ-style FWD/REV slider
+    â”œâ”€â”€ BeatLoopBar.h             Two-row dot-matrix X-PAD
+    â”œâ”€â”€ KnobBlock.h               Labeled knob + value readout
+    â”œâ”€â”€ ListSelector.h            Vertical highlighted list (MODE/QUALITY)
+    â”œâ”€â”€ LedMeter.h                Vertical LED meter
+    â””â”€â”€ HeaderBanner.h            Title typography
 ```
 
 ## Asset note
@@ -143,11 +143,11 @@ legends and controls at the editor size.
 
 ## Curve editor controls
 
-- **Left-click + drag an internal node** — move it; semantic endpoints stay fixed
-- **Left-click + drag the small mid-segment dot** — bias the segment between concave / linear / convex
-- **Right-click on empty space** — insert a new node
-- **Double-click on empty space** — insert a new node
-- **Right-click or double-click a non-anchor node** — delete it
+- **Left-click + drag an internal node** â€” move it; semantic endpoints stay fixed
+- **Left-click + drag the small mid-segment dot** â€” bias the segment between concave / linear / convex
+- **Right-click on empty space** â€” insert a new node
+- **Double-click on empty space** â€” insert a new node
+- **Right-click or double-click a non-anchor node** â€” delete it
 
 ## Presets and automation
 

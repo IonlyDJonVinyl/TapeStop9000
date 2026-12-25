@@ -1,0 +1,134 @@
+# Builds from the PRIVATE repo IonlyDJonVinyl/TapeStop9000-source. Only finished plug-ins leave this workflow.
+# Read AGENTS.md before changing anything here. Never add push or pull_request triggers.
+name: Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch, tag or commit in the private source repo to build"
+        required: true
+        default: main
+      publish:
+        description: "Publish a public release v<version> with the downloads (only after the owner said yes)"
+        type: boolean
+        default: false
+      notes:
+        description: "Release notes (only used when publish is on)"
+        required: false
+        default: ""
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Get private source
+        uses: actions/checkout@v4
+        with:
+          repository: IonlyDJonVinyl/TapeStop9000-source
+          ref: ${{ inputs.ref }}
+          ssh-key: ${{ secrets.SOURCE_KEY }}
+          persist-credentials: false
+      - name: No source lines in public compiler messages
+        shell: bash
+        run: if [ "$RUNNER_OS" = macOS ]; then echo "CXXFLAGS=-fno-caret-diagnostics" >> "$GITHUB_ENV"; echo "CFLAGS=-fno-caret-diagnostics" >> "$GITHUB_ENV"; fi
+
+      - name: Configure
+        run: cmake -B build -A x64 -DTAPESTOP9000_BUILD_TESTS=ON
+
+      - name: Build tests + VST3 + Standalone
+        run: cmake --build build --config Release --target TapeStop9000Tests TapeStop9000_VST3 TapeStop9000_Standalone --parallel
+
+      - name: Offline tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $version = ([regex]::Match((Get-Content CMakeLists.txt -Raw), 'project\(TapeStop9000 VERSION ([0-9.]+)')).Groups[1].Value
+          New-Item -ItemType Directory -Force -Path package/docs | Out-Null
+          Copy-Item -Recurse "build/TapeStop9000_artefacts/Release/VST3/PEPPY TapeStop 9000.vst3" "package/PEPPY TapeStop 9000.vst3"
+          Copy-Item "build/TapeStop9000_artefacts/Release/Standalone/PEPPY TapeStop 9000.exe" "package/PEPPY TapeStop 9000.exe"
+          Copy-Item README.md package/README.md
+          Copy-Item docs/editor.png package/docs/editor.png
+          Compress-Archive -Path "package/*" -DestinationPath "TapeStop9000-v$version-Windows-x64.zip"
+          Get-FileHash "TapeStop9000-v$version-Windows-x64.zip" -Algorithm SHA256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TapeStop9000-Windows-x64
+          path: TapeStop9000-v*-Windows-x64.zip
+
+  macos:
+    runs-on: macos-15
+    steps:
+      - name: Get private source
+        uses: actions/checkout@v4
+        with:
+          repository: IonlyDJonVinyl/TapeStop9000-source
+          ref: ${{ inputs.ref }}
+          ssh-key: ${{ secrets.SOURCE_KEY }}
+          persist-credentials: false
+      - name: No source lines in public compiler messages
+        shell: bash
+        run: if [ "$RUNNER_OS" = macOS ]; then echo "CXXFLAGS=-fno-caret-diagnostics" >> "$GITHUB_ENV"; echo "CFLAGS=-fno-caret-diagnostics" >> "$GITHUB_ENV"; fi
+
+      - name: Configure
+        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DTAPESTOP9000_BUILD_TESTS=ON
+
+      - name: Build tests + VST3 + Standalone
+        run: cmake --build build --target TapeStop9000Tests TapeStop9000_VST3 TapeStop9000_Standalone --parallel 3
+
+      - name: Offline tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Ad-hoc sign
+        run: |
+          lipo -info "build/TapeStop9000_artefacts/Release/VST3/PEPPY TapeStop 9000.vst3/Contents/MacOS/PEPPY TapeStop 9000"
+          lipo -info "build/TapeStop9000_artefacts/Release/Standalone/PEPPY TapeStop 9000.app/Contents/MacOS/PEPPY TapeStop 9000"
+          codesign --force --deep --sign - "build/TapeStop9000_artefacts/Release/VST3/PEPPY TapeStop 9000.vst3"
+          codesign --force --deep --sign - "build/TapeStop9000_artefacts/Release/Standalone/PEPPY TapeStop 9000.app"
+          codesign --verify --deep --strict "build/TapeStop9000_artefacts/Release/VST3/PEPPY TapeStop 9000.vst3"
+          codesign --verify --deep --strict "build/TapeStop9000_artefacts/Release/Standalone/PEPPY TapeStop 9000.app"
+
+      - name: Package
+        run: |
+          version=$(awk '/^project\(TapeStop9000 VERSION / {print $3; exit}' CMakeLists.txt)
+          mkdir -p package/docs
+          cp -R "build/TapeStop9000_artefacts/Release/VST3/PEPPY TapeStop 9000.vst3" "package/PEPPY TapeStop 9000.vst3"
+          cp -R "build/TapeStop9000_artefacts/Release/Standalone/PEPPY TapeStop 9000.app" "package/PEPPY TapeStop 9000.app"
+          cp README.md package/README.md
+          cp docs/editor.png package/docs/editor.png
+          ditto -c -k --sequesterRsrc package "TapeStop9000-v$version-macOS-Universal.zip"
+          shasum -a 256 "TapeStop9000-v$version-macOS-Universal.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TapeStop9000-macOS-Universal
+          path: TapeStop9000-v*-macOS-Universal.zip
+
+  release:
+    if: ${{ inputs.publish }}
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          cd dist
+          version=$(ls TapeStop9000-v*-Windows-x64.zip | sed -n 's/^TapeStop9000-v\(.*\)-Windows-x64\.zip$/\1/p')
+          test -n "$version"; test -f "TapeStop9000-v$version-macOS-Universal.zip"
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "Release v$version already exists. Raise the version first."; exit 1; fi
+          sha256sum TapeStop9000-v*.zip > SHA256SUMS.txt
+          gh release create "v$version" TapeStop9000-v*.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target main \
+            --title "PEPPY TapeStop 9000 v$version" --notes "${NOTES:-PEPPY TapeStop 9000 v$version}"
